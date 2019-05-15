@@ -3,13 +3,13 @@ Groups are the representation of a study group in which students can become memb
 # Table of Contents
 
 - [GET Requests](#get-requests)
-  * [Get all groups](#get-all-groups)
-  * [Get just one group](#get-just-one-group)
-  * [Get instructors' owned groups](#get-instructors-owned-groups)
-  * [Get students' subscribed groups](#get-students-subscribed-groups)
-  * [Get the students list of a particular group](#get-the-students-list-of-a-particular-group)
-- [Post Requests](#post-requests)
-  * [Create a group](#create-a-group)
+  * [x] [Get all groups](#get-all-groups)
+  * [x] [Get just one group](#get-just-one-group)
+  * [x] [Get instructors' owned groups](#get-instructors-owned-groups)
+  * [ ] [Get students' subscribed groups](#get-students-subscribed-groups)
+  * [ ] [Get the students list of a particular group](#get-the-students-list-of-a-particular-group)
+- [POST Requests](#post-requests)
+  * [x] [Create a group](#create-a-group)
 
 # GET Requests
 
