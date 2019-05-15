@@ -1,11 +1,15 @@
 Groups are the representation of a study group in which students can become members and participate in a leaderboard comprised of several educative applications such as forums and flashcards. These groups are created and thus owned by only one user; making this user an "Instructor" in these groups. Users that join the group are now "Students" and they have a tracking record of points and badges. By the previous definitions, we can infer that group owners can't be inserted in the Subscriptions (the many-to-many extra model that keeps track of the student state and private invite status) entity because the app's requirements dictate that owners can't be students of the same group and vice-versa.
 
+# Table of Contents
+
 - [GET Requests](#get-requests)
   * [Get all groups](#get-all-groups)
   * [Get just one group](#get-just-one-group)
   * [Get instructors' owned groups](#get-instructors-owned-groups)
   * [Get students' subscribed groups](#get-students-subscribed-groups)
   * [Get the students list of a particular group](#get-the-students-list-of-a-particular-group)
+- [Post Requests](#post-requests)
+  * [Create a group](#create-a-group)
 
 # GET Requests
 
@@ -17,7 +21,7 @@ Gets a list of all the public and private groups in the database. This is also u
 
 **Parameters**:
 
-- TODO: Determine search filter parameters
+> **TODO**: Determine search filter parameters
 
 **Response Example**:
 
@@ -134,4 +138,41 @@ Fetches a list of users (students) who have joined the group or have a pending r
     }
   }
 ]
+```
+
+# Post Requests
+
+## Create a group
+
+Any user currently authenticated in the platform has the right to own a group that they create. In order to do so, you need to pass the public `userId` to the endpoint's path variable and provide the group details. Users can create as many groups as they wish, there is no limit at the moment, and in order to query for the created groups, refer back to [this method](#get-instructors-owned-groups).
+
+> **TODO**: Remove or update the `image` field from the request payload data to facilitate the implementation of a file uploading mechanism and integrate it with the Cloudinary API library.
+
+**Endpoint**: `/users/{userId}/groups/owned`
+
+**Headers (Besides `Authorization`)**:
+
+- **`Content-Type`**: `application/json`
+
+**Payload Data (Group Details)**:
+
+```json
+{
+  "title": "My first group",
+  "description": "I am new to this platform so I'm just testing the waters...",
+  "image": "https://los40es00.epimg.net/los40/imagenes/los40classic/2018/03/foto-test.png",
+  "publicGroup": false
+}
+```
+
+**Response (Newly Created Group)**:
+
+```json
+{
+  "id": 8,
+  "title": "My first group",
+  "description": "I am new to this platform so I'm just testing the waters...",
+  "image": "https://los40es00.epimg.net/los40/imagenes/los40classic/2018/03/foto-test.png",
+  "publicGroup": false
+}
 ```
