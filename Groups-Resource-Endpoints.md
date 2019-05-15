@@ -5,6 +5,7 @@ Groups are the representation of a study group in which students can become memb
   * [Get just one group](#get-just-one-group)
   * [Get instructors' owned groups](#get-instructors-owned-groups)
   * [Get students' subscribed groups](#get-students-subscribed-groups)
+  * []()
 
 # GET Requests
 
@@ -108,6 +109,29 @@ Gets a list of groups for a particular user when this user happens to be a stude
     },
     "publicGroup": false,
     "active": true
+  }
+]
+```
+
+## Get the students list of a particular group
+
+Fetches a list of users (students) who have joined the group or have a pending request/approval (membership status `active` set as `false`) including membership details but omitting the group details.
+
+**Endpoint**: `/groups/{groupId}/students`
+
+**Response Example**:
+
+```json
+[
+  {
+    "firstName": "Luis",
+    "lastName": "López",
+    "email": "luishendrix92@gmail.com",
+    "userId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
+    "photo": "https://res.cloudinary.com/blackbriar/image/upload/luis.jpg",
+    "membership": {
+      active: true
+    }
   }
 ]
 ```
