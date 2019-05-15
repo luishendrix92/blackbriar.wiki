@@ -5,7 +5,7 @@ Groups are the representation of a study group in which students can become memb
   * [Get just one group](#get-just-one-group)
   * [Get instructors' owned groups](#get-instructors-owned-groups)
   * [Get students' subscribed groups](#get-students-subscribed-groups)
-  * []()
+  * [Get the students list of a particular group](#get-the-students-list-of-a-particular-group)
 
 # GET Requests
 
@@ -130,7 +130,7 @@ Fetches a list of users (students) who have joined the group or have a pending r
     "userId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
     "photo": "https://res.cloudinary.com/blackbriar/image/upload/luis.jpg",
     "membership": {
-      active: true
+      "active": true
     }
   }
 ]
