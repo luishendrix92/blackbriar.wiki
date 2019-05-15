@@ -1,0 +1,106 @@
+Groups are the representation of a study group in which students can become members and participate in a leaderboard comprised of several educative applications such as forums and flashcards. These groups are created and thus owned by only one user; making this user an "Instructor" in these groups. Users that join the group are now "Students" and they have a tracking record of points and badges. By the previous definitions, we can infer that group owners can't be inserted in the Subscriptions (the many-to-many extra model that keeps track of the student state and private invite status) entity because the app's requirements dictate that owners can't be students of the same group and vice-versa.
+
+- [GET Requests](#get-requests)
+  * [Get all groups](#get-all-groups)
+  * [Get just one group](#get-just-one-group)
+  * [Get instructors' owned groups](#get-instructors-owned-groups)
+  * [Get students' subscribed groups](#get-students-subscribed-groups)
+
+# GET Requests
+
+## Get all groups
+
+Gets a list of all the public and private groups in the database. This is also used and potentially paginated for search and filtering capabilities.
+
+**Endpoint**: `/groups`
+
+**Parameters**:
+
+- TODO: Determine search filter parameters
+
+**Response Example**:
+
+```json
+[
+  {
+    "id": 1,
+    "title": "Japanese Club",
+    "description": "We are a group of dedicated Japanese learners who aim to master this beautiful language and Japanese culture as well",
+    "image": "https://res.cloudinary.com/blackbriar/image/upload/japclub.jpg",
+    "owner": {
+      "userId": "qv3mwfSwyUNgucugM3X147r2rTICxp",
+      "firstName": "Midori",
+      "lastName": "Fukusawa",
+      "email": "tanuki@yahoo.co.jp",
+      "photo": "https://res.cloudinary.com/blackbriar/image/upload/midorif.jpg"
+    },
+    "publicGroup": true
+  }
+]
+```
+
+## Get just one group
+
+Finds and retrieves a particular group entity given a database id.
+
+**Endpoint**: `/groups/{id}`
+
+**Response Example**:
+
+```json
+{
+  "id": 2,
+  "title": "User Interface and User Experience",
+  "description": "Group created for my UI/UX classroom. We will debate and learn concepts.",
+  "image": "https://res.cloudinary.com/blackbriar/image/upload/uiux1.jpg",
+  "owner": {
+    "firstName": "Gloria",
+    "lastName": "Leticia",
+    "email": "gloria.leticia@tectijuana.edu.mx",
+    "userId": "5K1YmouVp1JTeZxxfWzoZTYEJX6YqY",
+    "photo": "https://res.cloudinary.com/blackbriar/image/upload/glorialeti.jpg"
+  },
+  "publicGroup": false
+}
+```
+
+## Get instructors' owned groups
+
+Gets a list of groups for a particular user when this user happens to be an instructor and owner of said groups.
+
+**Endpoint**: `/users/{userId}/groups/owned`
+
+**Response Example**:
+
+```json
+[
+  {
+    "id": 3,
+    "title": "The Game of Thrones Liar",
+    "description": "For dedicated fans only; prove that you are worthy of the Iron Throne!",
+    "image": "https://res.cloudinary.com/blackbriar/image/upload/ironthrone.jpg",
+    "publicGroup": false
+  }
+]
+```
+
+## Get students' subscribed groups
+
+Gets a list of groups for a particular user when this user happens to be a student and this student is a member (even if the group is private and the instructor hasn't accepted the request to join, or the student hasn't accepted the invitation) of these groups. It only carries one extra field that comes from the *Many-To-Many* intermediary entity (`Membership`); this field tells you if the student's membership status is **Accepted/Active** or pending approval from the instructor or the invited student.
+
+**Endpoint**: `/users/{userId}/groups/member`
+
+**Response Example**:
+
+```json
+[
+  {
+    "id": 10,
+    "title": "Android and Flutter",
+    "description": "Let's learn mobile application development together.",
+    "image": "https://res.cloudinary.com/blackbriar/image/upload/android.jpg",
+    "publicGroup": true
+    "active": false
+  }
+]
+```
