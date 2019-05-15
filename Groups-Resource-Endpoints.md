@@ -55,7 +55,7 @@ Finds and retrieves a particular group entity given a database id.
   "image": "https://res.cloudinary.com/blackbriar/image/upload/uiux1.jpg",
   "owner": {
     "firstName": "Gloria",
-    "lastName": "Leticia",
+    "lastName": "Amador",
     "email": "gloria.leticia@tectijuana.edu.mx",
     "userId": "5K1YmouVp1JTeZxxfWzoZTYEJX6YqY",
     "photo": "https://res.cloudinary.com/blackbriar/image/upload/glorialeti.jpg"
@@ -99,8 +99,15 @@ Gets a list of groups for a particular user when this user happens to be a stude
     "title": "Android and Flutter",
     "description": "Let's learn mobile application development together.",
     "image": "https://res.cloudinary.com/blackbriar/image/upload/android.jpg",
-    "publicGroup": true
-    "active": false
+    "owner": {
+      "firstName": "Ray Brunette",
+      "lastName": "Parra Gálviz",
+      "email": "ray.parra@tectijuana.edu.mx",
+      "userId": "9K1YmouVp1JTeZxxfWzoZXYEJX6YqF",
+      "photo": "https://res.cloudinary.com/blackbriar/image/upload/parrag.jpg"
+    },
+    "publicGroup": false,
+    "active": true
   }
 ]
 ```
