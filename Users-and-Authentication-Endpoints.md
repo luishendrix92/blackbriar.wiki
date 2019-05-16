@@ -12,7 +12,6 @@ Gets the profile information for a particular public `userId`. This can be used 
 
 ```json
 {
-  "userId": "qv3mwfSwyUNgucugM3X147r2rTICxp",
   "firstName": "Luis",
   "lastName": "López",
   "email": "luishendrix92@gmail.com",
