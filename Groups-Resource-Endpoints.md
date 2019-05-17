@@ -6,7 +6,7 @@ Groups are the representation of a study group in which students can become memb
   * [x] [Get all groups](#get-all-groups)
   * [x] [Get just one group](#get-just-one-group)
   * [x] [Get instructors' owned groups](#get-instructors-owned-groups)
-  * [ ] [Get students' subscribed groups](#get-students-subscribed-groups)
+  * [x] [Get students' subscribed groups](#get-students-subscribed-groups)
   * [ ] [Get the students list of a particular group](#get-the-students-list-of-a-particular-group)
 - [POST Requests](#post-requests)
   * [x] [Create a group](#create-a-group)
@@ -93,7 +93,7 @@ Gets a list of groups for a particular user when this user happens to be an inst
 
 Gets a list of groups for a particular user when this user happens to be a student and this student is a member (even if the group is private and the instructor hasn't accepted the request to join, or the student hasn't accepted the invitation) of these groups. It only carries one extra field that comes from the *Many-To-Many* intermediary entity (`Membership`); this field tells you if the student's membership status is **Accepted/Active** or pending approval from the instructor or the invited student.
 
-**Endpoint**: `/users/{userId}/groups/member`
+**Endpoint**: `/users/{userId}/groups/subscribed`
 
 **Response Example**:
 
