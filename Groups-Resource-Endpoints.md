@@ -7,7 +7,7 @@ Groups are the representation of a study group in which students can become memb
   * [x] [Get just one group](#get-just-one-group)
   * [x] [Get instructors' owned groups](#get-instructors-owned-groups)
   * [x] [Get students' subscribed groups](#get-students-subscribed-groups)
-  * [ ] [Get the students list of a particular group](#get-the-students-list-of-a-particular-group)
+  * [x] [Get the students list of a particular group](#get-the-students-list-of-a-particular-group)
 - [POST Requests](#post-requests)
   * [x] [Create a group](#create-a-group)
 
