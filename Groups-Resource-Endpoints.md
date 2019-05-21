@@ -10,6 +10,10 @@ Groups are the representation of a study group in which students can become memb
   * [x] [Get the students list of a particular group](#get-the-students-list-of-a-particular-group)
 - [POST Requests](#post-requests)
   * [x] [Create a group](#create-a-group)
+  * [ ] [Join a study group](#join-a-study-group)
+    * [ ] [Join a public group](#)
+    * [ ] [Student requests to join a private group](#)
+    * [ ] [Instructor invites a student into a group](#)
 
 # GET Requests
 
@@ -181,12 +185,80 @@ Any user currently authenticated in the platform has the right to own a group th
 
 Any user (except the group owner) can join any group but the mechanics of how this subscription takes place depends on whether the aforementioned group is public or private. In the case of public groups, a simple post request to this endpoint will allow you to view the group's details and participate in its activities. When it comes to private groups, the flow is divided into 2 scenarios.
 
-**Endpoint**: `/users/{userId}/groups/subscribed`
+**Endpoint**: `/memberships`
+
+**Headers (Besides `Authorization`)**:
+
+- **`Content-Type`**: `application/json`
 
 ### Scenario 1: A student joins a public group
 
-A student sends the POST request to this endpoint (or clicks the "Join Group" button on the official app) and then if the membership (approved or not; pending invitation or not) doesn't already exist, the `invitation` property is sent by the student as `false` and the `active` status is set as `false` by the server. Now, the group owner will receive a message about a pending request and they'll decide whether to approve or deny it.
+When a student (not group ower) sends the POST request to this endpoint (or clicks the "Join Group" button on the official app) and if the membership (approved or not; pending invitation or not) doesn't already exist; the `invitation` and `active` entity properties are set as `false` and `true` respectively by the server.
+
+**Payload Data**:
+
+```json
+{
+  "userId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
+  "groupId: 3
+}
+```
+
+**JSON Response (Membership):
+
+```json
+{
+  "id": 1
+  "memberId": AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3,
+  "groupName": "The Game of Thrones Liar",
+  "statusMessage": "You have successfully joined."
+}
+```
 
 ### Scenario 2: A student attempts to join a private group
 
-A group owner invites a student via group members dashboard or a POST request to this endpoint. 
+A student sends a request to join a private group either via direct POST request or the "Join Group" button inside the app. If no existing pending or active membership is present, a notification will be sent to the group owner and the membership properties `invitation` and `active` properties will be set to `false` and `false` respectively by the server.
+
+**Payload Data**:
+
+```json
+{
+  "userId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
+  "groupId: 8
+}
+```
+
+**JSON Response (Membership):
+
+```json
+{
+  "id": 2
+  "memberId": AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
+  "groupName": "My first group",
+  "statusMessage": "Awaiting approval by the group's instructor."
+}
+```
+
+### Scenario 3: An instructor invites a student to join
+
+Invitations can be sent even when the group is public. When an instructor invites a student, a message will be sent to the student asking them to join and the properties `invitation` and `active` will be set to `true` and `false` respectively by the server. Once the student accepts the invitation, the property `active` will change to `true`.
+
+**Payload Data**:
+
+```json
+{
+  "userId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
+  "groupId: 7
+}
+```
+
+**JSON Response (Membership):
+
+```json
+{
+  "id": 3
+  "memberId": AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
+  "groupName": "Some private group",
+  "statusMessage": "Awaiting the student's invitation response."
+}
+```
