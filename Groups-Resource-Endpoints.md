@@ -176,3 +176,17 @@ Any user currently authenticated in the platform has the right to own a group th
   "publicGroup": false
 }
 ```
+
+## Join a study group
+
+Any user (except the group owner) can join any group but the mechanics of how this subscription takes place depends on whether the aforementioned group is public or private. In the case of public groups, a simple post request to this endpoint will allow you to view the group's details and participate in its activities. When it comes to private groups, the flow is divided into 2 scenarios.
+
+**Endpoint**: `/users/{userId}/groups/subscribed`
+
+### Scenario 1: A student joins a public group
+
+A student sends the POST request to this endpoint (or clicks the "Join Group" button on the official app) and then if the membership (approved or not; pending invitation or not) doesn't already exist, the `invitation` property is sent by the student as `false` and the `active` status is set as `false` by the server. Now, the group owner will receive a message about a pending request and they'll decide whether to approve or deny it.
+
+### Scenario 2: A student attempts to join a private group
+
+A group owner invites a student via group members dashboard or a POST request to this endpoint. 
