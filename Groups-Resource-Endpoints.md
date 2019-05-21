@@ -12,7 +12,7 @@ Groups are the representation of a study group in which students can become memb
   * [x] [Create a group](#create-a-group)
   * [ ] [Join a study group](#join-a-study-group)
     * [ ] [Join a public group](#)
-    * [ ] [Student requests to join a private group](#)
+    * [ ] [Student requests to join a private group](#scenario-1-a-student-joins-a-public-group)
     * [ ] [Instructor invites a student into a group](#)
 
 # GET Requests
@@ -208,8 +208,8 @@ When a student (not group ower) sends the POST request to this endpoint (or clic
 
 ```json
 {
-  "id": 1
-  "memberId": AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3,
+  "id": 1,
+  "memberId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
   "groupName": "The Game of Thrones Liar",
   "statusMessage": "You have successfully joined."
 }
@@ -217,7 +217,7 @@ When a student (not group ower) sends the POST request to this endpoint (or clic
 
 ### Scenario 2: A student attempts to join a private group
 
-A student sends a request to join a private group either via direct POST request or the "Join Group" button inside the app. If no existing pending or active membership is present, a notification will be sent to the group owner and the membership properties `invitation` and `active` properties will be set to `false` and `false` respectively by the server.
+A student sends a request to join a private group either via direct POST request or the "Join Group" button inside the app. If no pending instructor approval or active membership is present, a notification (approval request) will be sent to the group owner and the membership properties `invitation` and `active` properties will be set to `false` and `false` respectively by the server. In the case of an existing invitation by the group owner, the student will successfully join and the response will have its `statusMessage` set to `"Invitation accepted, welcome to the group!."` instead of `"Awaiting approval by the group's instructor."` otherwise.
 
 **Payload Data**:
 
@@ -232,8 +232,8 @@ A student sends a request to join a private group either via direct POST request
 
 ```json
 {
-  "id": 2
-  "memberId": AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
+  "id": 2,
+  "memberId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
   "groupName": "My first group",
   "statusMessage": "Awaiting approval by the group's instructor."
 }
@@ -248,17 +248,21 @@ Invitations can be sent even when the group is public. When an instructor invite
 ```json
 {
   "userId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
-  "groupId: 7
+  "groupId": 7
 }
 ```
 
-**JSON Response (Membership):
+**JSON Response (Membership)**:
 
 ```json
 {
-  "id": 3
-  "memberId": AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
-  "groupName": "Some private group",
-  "statusMessage": "Awaiting the student's invitation response."
+  "id": 3,
+  "member": {
+  },
+  "group": {
+  },
+  "statusMessage": "Awaiting the student's invitation response.",
+  "invitation": true,
+  "active": false
 }
 ```
