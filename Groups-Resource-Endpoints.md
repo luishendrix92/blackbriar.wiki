@@ -11,7 +11,7 @@ Groups are the representation of a study group in which students can become memb
 - [POST Requests](#post-requests)
   * [x] [Create a group](#create-a-group)
   * [ ] [Join a study group](#join-a-study-group)
-    * [ ] [Join a public group](#)
+    * [x] [Join a public group](#)
     * [ ] [Student requests to join a private group](#scenario-1-a-student-joins-a-public-group)
     * [ ] [Instructor invites a student into a group](#)
 
@@ -185,10 +185,6 @@ Any user currently authenticated in the platform has the right to own a group th
 
 Any user (except the group owner) can join any group but the mechanics of how this subscription takes place depends on whether the aforementioned group is public or private. In the case of public groups, a simple post request to this endpoint will allow you to view the group's details and participate in its activities. When it comes to private groups, the instructor has to approve your request to join, or you have to be invited by the said instructor.
 
-**Headers (Besides `Authorization`)**:
-
-- **`Content-Type`**: `application/json`
-
 ### Scenario 1: A student joins a public group
 
 When a student (not group ower) sends the POST request to this endpoint (or clicks the "Join Group" button on the official app), the `invitation` and `active` entity properties are set as `false` and `true` respectively by the server.
@@ -227,7 +223,7 @@ A student sends a request to join a private group either via direct POST request
 ```json
 {
   "userId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
-  "groupId: 8
+  "groupId": 8
 }
 ```
 
