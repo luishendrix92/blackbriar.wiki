@@ -183,9 +183,7 @@ Any user currently authenticated in the platform has the right to own a group th
 
 ## Join a study group
 
-Any user (except the group owner) can join any group but the mechanics of how this subscription takes place depends on whether the aforementioned group is public or private. In the case of public groups, a simple post request to this endpoint will allow you to view the group's details and participate in its activities. When it comes to private groups, the flow is divided into 2 scenarios.
-
-**Endpoint**: `/memberships`
+Any user (except the group owner) can join any group but the mechanics of how this subscription takes place depends on whether the aforementioned group is public or private. In the case of public groups, a simple post request to this endpoint will allow you to view the group's details and participate in its activities. When it comes to private groups, the instructor has to approve your request to join, or you have to be invited by the said instructor.
 
 **Headers (Besides `Authorization`)**:
 
@@ -193,14 +191,19 @@ Any user (except the group owner) can join any group but the mechanics of how th
 
 ### Scenario 1: A student joins a public group
 
-When a student (not group ower) sends the POST request to this endpoint (or clicks the "Join Group" button on the official app) and if the membership (approved or not; pending invitation or not) doesn't already exist; the `invitation` and `active` entity properties are set as `false` and `true` respectively by the server.
+When a student (not group ower) sends the POST request to this endpoint (or clicks the "Join Group" button on the official app), the `invitation` and `active` entity properties are set as `false` and `true` respectively by the server.
+
+When a membership with the same member and group already exists in the database, it can mean that there's already an invitation sent by the group owner that the student has not accepted; it can also mean that you have already joined the group regardless of whether you were invited or not.
+
+If the membership exists in the form of an invitation, the existing membership will change its property `active` to `true`. If the student already joined (has its `active` property set to `true`), an error message will be returned.
+
+**Endpoint**: `/memberships`
 
 **Payload Data**:
 
 ```json
 {
-  "userId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
-  "groupId: 3
+  "groupId": 3
 }
 ```
 
