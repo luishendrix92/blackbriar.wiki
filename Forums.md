@@ -32,11 +32,39 @@ Forums have a plethora of validations on the backend and many errors can be thro
 
 | Key       | Category      | JS Type       | Java Type | Value                    |
 | --------- | ------------- | ------------- | --------- | ------------------------ |
-| `groupid` | Path variable | string/number | long      | The primary key of the group whom the forums you wish to retrieve belong to. |
+| `groupId` | Path variable | string/number | long      | The primary key of the group whom the forums you wish to retrieve belong to. |
 
 ### Request flow
 
-Not documented yet
+**Response (Forum Resource List):**
+
+```json
+[
+    {
+        "id": 2,
+        "title": "Random Forum",
+        "description": "This forum activity is visible!!",
+        "content": "And this forum belongs to a private group, so, in order to participate, you have to be a member of the group.",
+        "published": true,
+        "created": "2019-06-01T06:29:15.000+0000",
+        "settings": {
+            "startDate": "2019-07-21T09:22:43.000+0000",
+            "endDate": "2019-08-15T05:35:38.000+0000",
+            "warriorPoints": 10,
+            "healerPoints": 10,
+            "warlockPoints": 5,
+            "validResponsePoints": 20
+        },
+        "group": {
+            "id": 1,
+            "title": "This is a private group",
+            "description": "Only a select few can join.",
+            "image": "private.jpg",
+            "publicGroup": false
+        }
+    }
+]
+```
 
 ## Forum details
 
@@ -60,7 +88,33 @@ Not documented yet
 
 ### Request flow
 
-Not documented yet
+**Response (Forum Resource)**:
+
+```json
+{
+    "id": 2,
+    "title": "Random Forum",
+    "description": "This forum activity is visible!!",
+    "content": "And this forum belongs to a private group, so, in order to participate, you have to be a member of the group.",
+    "published": true,
+    "created": "2019-06-01T06:29:15.000+0000",
+    "settings": {
+        "startDate": "2019-07-21T09:22:43.000+0000",
+        "endDate": "2019-08-15T05:35:38.000+0000",
+        "warriorPoints": 10,
+        "healerPoints": 10,
+        "warlockPoints": 5,
+        "validResponsePoints": 20
+    },
+    "group": {
+        "id": 1,
+        "title": "This is a private group",
+        "description": "Only a select few can join.",
+        "image": "private.jpg",
+        "publicGroup": false
+    }
+}
+```
 
 # POST Requests
 
@@ -87,12 +141,11 @@ Not documented yet
 | `title`               | JSON          | string        | String    | The title of the forum activity, must not have a length greater than 200 characters and must also be unique (group-wise). |
 | `description`         | JSON          | string        | String    | A brief description of the forum activity's goal.            |
 | `content`             | JSON          | string        | String    | The displayed forum content which fully instructs the students what they have to answer or debate about. Supports *Markdown* syntax and no *HTML*. |
-| `visible`             | JSON          | boolean       | boolean   | Instructors can set the activity to invisible (**visible set to `true` as default**) so that only they can view it on their dashboard. This does not mean that the activity is stopped, it's just a conditional rendering flag. |
-| `startDate`           | JSON          | Date          | Date      | The date and time in which the activity officially starts, all roles are assigned to its members and replies to it are allowed. |
-| `endDate`             | JSON          | Date          | Date      | When the activity stops and no replies are allowed anymore.  |
-| `fighterPoints`       | JSON          | number        | int       | Extra points assigned to the first responder role.           |
+| `published`             | JSON          | boolean       | boolean   | Instructors can set the activity to published (**set to `false` in case it's not provided**) so that students can start commenting on it. Or it can be left unpublished; students can't view or comment on it while it's unpublished. |
+| `endDate`             | JSON          | Date          | Date      | When the activity stops and no replies are allowed anymore. Score assignment and public role reveal will happen when the instructor officially finishes the activity through another endpoint (refer to [this](#)). |
+| `warriorPoints`       | JSON          | number        | int       | Extra points assigned to the first responder role.           |
 | `healerPoints`        | JSON          | number        | int       | Extra points assigned to the chatty ones.                    |
-| `bloodmagePoints`     | JSON          | number        | int       | Points subtracted to all members when someone doesn't reply at all. |
+| `warlockPoints`     | JSON          | number        | int       | Points subtracted to all members when someone doesn't reply at all. |
 | `validResponsePoints` | JSON          | number        | int       | Extra points when the instructors accepts your response to a forum or comment as valid. These points are only assigned once per forum membership. |
 
 ### Request flow
@@ -104,11 +157,11 @@ Not documented yet
     "title": "Random Forum",
     "description": "This forum activity is visible!!",
     "content": "And this forum belongs to a private group, so, in order to participate, you have to be a member of the group.",
-    "startDate": "2019-06-01T05:35:37.659Z",
+    "published": true,
     "endDate": "2019-08-15T05:35:37.659Z",
-    "fighterPoints": 10,
+    "warriorPoints": 10,
     "healerPoints": 10,
-    "bloodmagePoints": 5,
+    "warlockPoints": 5,
     "validResponsePoints": 20
 }
 ```
@@ -121,14 +174,14 @@ Not documented yet
     "title": "Random Forum",
     "description": "This forum activity is visible!!",
     "content": "And this forum belongs to a private group, so, in order to participate, you have to be a member of the group.",
-    "visible": true,
+    "published": true,
     "created": "2019-06-01T06:29:15.000+0000",
     "settings": {
-        "startDate": "2019-06-01T05:35:38.000+0000",
+        "startDate": null,
         "endDate": "2019-08-15T05:35:38.000+0000",
-        "fighterPoints": 10,
+        "warriorPoints": 10,
         "healerPoints": 10,
-        "bloodmagePoints": 5,
+        "warlockPoints": 5,
         "validResponsePoints": 20
     },
     "group": {
