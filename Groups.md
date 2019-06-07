@@ -123,7 +123,7 @@ Gets a list of groups for a particular user when this user happens to be a stude
 
 ## Get the students list of a particular group
 
-Fetches a list of users (students) who have joined the group or have a pending request/approval (membership status `active` set as `false`) including membership details but omitting the group details.
+Fetches a list of users (students) who have joined the group or have a pending invitation/approval (membership status `active` set as `false` and/or `invitation` set to `true`) including membership details but omitting the group details.
 
 **Endpoint**: `/groups/{groupId}/students`
 
@@ -138,7 +138,8 @@ Fetches a list of users (students) who have joined the group or have a pending r
     "userId": "AK1YmouZp1JTeBxxfWzoZTLEJX6Yq3",
     "photo": "https://res.cloudinary.com/blackbriar/image/upload/luis.jpg",
     "membership": {
-      "active": true
+      "active": true,
+      "invitation": false
     }
   }
 ]
