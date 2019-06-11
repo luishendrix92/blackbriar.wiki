@@ -2,6 +2,8 @@ One of the tools a study group has, is a lightweight gamified forum activity whe
 
 Forums have a plethora of validations on the backend and many errors can be thrown back to the endpoint callers if they try to send erroneous data or perform destructive requests on resources that are not owned by them.
 
+![Sequence Diagram](https://blackbriarfiles.s3.amazonaws.com/Diagrama+de+secuencia+del+sistema.jpeg)
+
 # Table of Contents
 
 - [GET Requests](#get-requests)
@@ -15,6 +17,8 @@ Forums have a plethora of validations on the backend and many errors can be thro
 # GET Requests
 
 ## List Forums that belong to a Group
+
+This method fetches all the groups that are part of a particular group. If you call this method as a student (regardless of whether you are a member of the group or not) you will not see the **forums that haven't been published yet**; only the **owner** of the group can see those groups (`published` set to `true`). This will not only be reflected in the `published` property but also the `startDate` settings property, which will also appear **`null`** if the forum hasn't yet been published.
 
 ### Endpoint
 
@@ -41,32 +45,26 @@ Forums have a plethora of validations on the backend and many errors can be thro
 ```json
 [
     {
-        "id": 2,
-        "title": "Random Forum",
-        "description": "This forum activity is visible!!",
-        "content": "And this forum belongs to a private group, so, in order to participate, you have to be a member of the group.",
+        "id": 6,
+        "title": "What's the square root of 25",
+        "description": "Calculate the answer and reply with the number",
         "published": true,
-        "created": "2019-06-01T06:29:15.000+0000",
+        "created": "2019-06-10T00:44:44.767+0000",
         "settings": {
-            "startDate": "2019-07-21T09:22:43.000+0000",
-            "endDate": "2019-08-15T05:35:38.000+0000",
-            "warriorPoints": 10,
-            "healerPoints": 10,
-            "warlockPoints": 5,
-            "validResponsePoints": 20
-        },
-        "group": {
-            "id": 1,
-            "title": "This is a private group",
-            "description": "Only a select few can join.",
-            "image": "private.jpg",
-            "publicGroup": false
+            "startDate": "2019-06-11T07:47:44.565+0000",
+            "endDate": "2019-01-15T06:35:37.659+0000",
+            "warriorPoints": 20,
+            "healerPoints": 5,
+            "warlockPoints": 10,
+            "validResponsePoints": 10
         }
     }
 ]
 ```
 
 ## Forum details
+
+Shows detailed information about a forum entity, including the current scoreboard (points and roles) of all the members inside this group. You can choose to hide this scoreboard from the response using a query-string (example: `?scoreboard=false`, **not required**) parameter as documented in the **parameters table**. Only group owners can retrieve this information, but if you are a student, you can see the scoreboard **only if the forum activity has ended**.
 
 ### Endpoint
 
@@ -80,11 +78,12 @@ Forums have a plethora of validations on the backend and many errors can be thro
 | --------------- | ------------------ |
 | `Authorization` | `Bearer ${TOKEN}`  |
 
-### Paramters
+### Parameters
 
 | Key       | Category      | JS Type       | Java Type | Value                    |
 | --------- | ------------- | ------------- | --------- | ------------------------ |
 | `forumId` | Path variable | string/number | long      | The forum's primary key. |
+| `scoreboard` | Query | string/boolean | boolean | Whether or not you want to include the scoreboard in the response body as an array of forum members with score and role information. |
 
 ### Request flow
 
@@ -92,27 +91,33 @@ Forums have a plethora of validations on the backend and many errors can be thro
 
 ```json
 {
-    "id": 2,
-    "title": "Random Forum",
-    "description": "This forum activity is visible!!",
-    "content": "And this forum belongs to a private group, so, in order to participate, you have to be a member of the group.",
+    "id": 6,
+    "groupId": 1,
+    "title": "What's the square root of 25",
+    "description": "Calculate the answer and reply with the number",
+    "content": "You can use a calculator or any tool you wish",
     "published": true,
-    "created": "2019-06-01T06:29:15.000+0000",
+    "created": "2019-06-10T00:44:44.767+0000",
     "settings": {
-        "startDate": "2019-07-21T09:22:43.000+0000",
-        "endDate": "2019-08-15T05:35:38.000+0000",
-        "warriorPoints": 10,
-        "healerPoints": 10,
-        "warlockPoints": 5,
-        "validResponsePoints": 20
+        "startDate": "2019-06-11T07:52:40.793+0000",
+        "endDate": "2019-08-15T05:35:37.659+0000",
+        "warriorPoints": 20,
+        "healerPoints": 5,
+        "warlockPoints": 10,
+        "validResponsePoints": 10
     },
-    "group": {
-        "id": 1,
-        "title": "This is a private group",
-        "description": "Only a select few can join.",
-        "image": "private.jpg",
-        "publicGroup": false
-    }
+    "scoreboard": [
+        {
+            "groupMembershipId": 1,
+            "firstName": "Alumno",
+            "lastName": "McAlumnado",
+            "photo": "alumno.jpg",
+            "warrior": false,
+            "healer": false,
+            "warlock": false,
+            "score": 0
+        }
+    ]
 }
 ```
 
@@ -146,7 +151,7 @@ Forums have a plethora of validations on the backend and many errors can be thro
 | `warriorPoints`       | JSON          | number        | int       | Extra points assigned to the first responder role.           |
 | `healerPoints`        | JSON          | number        | int       | Extra points assigned to the chatty ones.                    |
 | `warlockPoints`     | JSON          | number        | int       | Points subtracted to all members when someone doesn't reply at all. |
-| `validResponsePoints` | JSON          | number        | int       | Extra points when the instructors accepts your response to a forum or comment as valid. These points are only assigned once per forum membership. |
+| `validResponsePoints` | JSON          | number        | int       | Extra points when the instructor approves your response to a forum or comment as valid. These points are only assigned once per forum membership. |
 
 ### Request flow
 
@@ -210,7 +215,7 @@ Forums have a plethora of validations on the backend and many errors can be thro
 | --------------- | ------------------ |
 | `Authorization` | `Bearer ${TOKEN}`  |
 
-### Paramters
+### Parameters
 
 | Key       | Category      | JS Type       | Java Type | Value                                                        |
 | --------- | ------------- | ------------- | --------- | ------------------------------------------------------------ |
