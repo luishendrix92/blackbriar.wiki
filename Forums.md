@@ -11,6 +11,8 @@ Forums have a plethora of validations on the backend and many errors can be thro
   * [x] [Forum details](#forum-details)
 - [POST Requests](#post-requests)
   * [x] [Create a forum activity](#create-a-forum-activity)
+- [PUT Requests](#put-requests)
+  * [x] [Publish a drafted forum](#publish-a-drafted-forum)
 - [DELETE Requests](#delete-requests)
   * [x] [Remove a forum activity](#remove-a-forum-activity)
 
@@ -196,6 +198,69 @@ Shows detailed information about a forum entity, including the current scoreboar
         "image": "private.jpg",
         "publicGroup": false
     }
+}
+```
+
+# PUT Requests
+
+## Publish a drafted Forum
+
+### Endpoint
+
+**URL**: `/api/forums/{forumId}/publish`
+
+### Headers
+
+| Key             | Value              |
+| --------------- | ------------------ |
+| `Authorization` | `Bearer ${TOKEN}`  |
+
+### Parameters
+
+| Key                   | Category      | JS Type       | Java Type | Value                                                        |
+| --------------------- | ------------- | ------------- | --------- | ------------------------------------------------------------ |
+| `forumId`             | Path variable | string/number | long      | Primary key of the forum draft that you wish to publish. |
+
+### Request Flow
+
+Once the response is received by the server, it performs the following validations:
+
+- The forum should be in a state of "draft", meaning, the `published` property is set to `false`.
+- The requesting user is the owner of the group.
+- The request's current date and time should be less than the date and time set in the `endDate` property.
+- The forum's corresponding group should have at least 1 member.
+
+Once the validations pass, roles are assigned and notifications are sent, yielding the following response:
+
+```json
+{
+    "id": 29,
+    "groupId": 2,
+    "title": "Math 101",
+    "description": "Test forum",
+    "content": "<p>test forum</p>\n<p>&nbsp;</p>\n<p><strong>test forum</strong></p>",
+    "published": true,
+    "created": "2019-06-18T17:30:38.989+0000",
+    "settings": {
+        "startDate": "2019-06-19T03:44:47.999+0000",
+        "endDate": "2019-06-30T13:24:00.000+0000",
+        "warriorPoints": 20,
+        "healerPoints": 10,
+        "warlockPoints": 5,
+        "validResponsePoints": 10
+    },
+    "scoreboard": [
+        {
+            "groupMembershipId": 11,
+            "firstName": "Bill",
+            "lastName": "Perez",
+            "photo": "https://www.signmyemails.com/images/avatar.png",
+            "warrior": false,
+            "healer": false,
+            "warlock": false,
+            "score": 0
+        }
+    ]
 }
 ```
 
