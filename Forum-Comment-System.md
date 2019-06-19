@@ -100,7 +100,7 @@ Students can make comments (**answer**) to forums, and it can only be one. If th
 
 **URL**: `/api/forums/{forumId}/answers`
 
-**Method**: `GET`
+**Method**: `POST`
 
 ### Headers
 
