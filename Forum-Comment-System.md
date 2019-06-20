@@ -220,5 +220,3 @@ https://api.blackbriar.site/api/answers/3/review?approve=false
     }
 ]
 ```
-
-The JSON entity includes replies with two properties: `instructorDetails` and `studentDetails` and one of these can be **`null`** (but **not both** at the same time). When there are instructor details, the **feedback** was provided by the instructor either as a comment for rejection or approval; or just as a separate comment on an answer/feedback. Replies to replies are not supported, instead, they are **emulated** with a `@username` text at the beginning of the content.
