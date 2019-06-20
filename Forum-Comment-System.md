@@ -14,12 +14,11 @@ Replies to comments (or "**feedback**") can be made by the student in order to g
   * [x] [Answer a forum with a comment](#answer-a-forum-with-a-comment)
   * [ ] [Reply to a comment as feedback](#reply-to-a-comment-as-feedback)
 - [PUT Requests](#put-requests)
-  * [ ] [Modify answers](#modify-answers)
-  * [ ] [Modify feedback](#modify-feedback)
-  * [ ] [Approve answers or feedback](#approve-answers-or-feedback)
-  * [ ] [Reject answers](#deny-answers-or-feedback)
+  * [ ] [Edit answers](#edit-answers)
+  * [ ] [Edit feedback](#edit-feedback)
+  * [x] [Review answers](#review-answers)
+  * [ ] [Review feedback](#review-feedback)
 - [DELETE Requests](#delete-requests)
-  * [ ] [Remove an answer](#remove-an-answer)
   * [ ] [Remove feedback](#remove-feedback)
 
 # GET Requests
@@ -153,3 +152,73 @@ A student sends the HTML content of the comment (it will not be sanitized in the
 ```
 
 As you can observe, the `approved` property is set to null on the creation of the answer and it represents the "**not reviewed** yet" which means that the instructor hasn't either approved nor rejected the answer.
+
+# PUT Requests
+
+## Review Answers
+
+Instructors must review answers in order for the forum to **finish** on a good note with all the extra points assigned to all participants with or without a role (depends on the role implementation). The review process can only be made when the answer's `approved` property is set to `null` or `false` since you can't **re-approve or re-reject** an answer or reject an already approved answer. You also can't set it to `null`, it's the server's job to do it when the student comments for the first time or edits their existing **unapproved/unreviewed** comment.
+
+![Review Process](https://blackbriarfiles.s3.amazonaws.com/reviewanswerprocess.jpeg)
+
+### Endpoint
+
+**URL**: `/api/answers/{answerId}/review`
+
+**Method**: `PUT`
+
+### Headers
+
+| Key             | Value              |
+| --------------- | ------------------ |
+| `Authorization` | `Bearer ${TOKEN}`  |
+
+### Parameters
+
+| Key       | Category      | JS Type       | Java Type | Value                    |
+| --------- | ------------- | ------------- | --------- | ------------------------ |
+| `answerId` | Path variable | string/number | long      | The primary key of the answer that you wish to approve or reject. |
+| `approve` | Query | string/boolean | boolean | Whether you want to approve the comment or reject it (set it to `false`). If you don't specify this parameter, it will default to `true`. |
+
+### Request flow
+
+Once you follow the possible interactions (see the diagram) with the boolean value, you will obtain a successfully edited answer entity or the following validation errors:
+
+- The answer must exist in the database with the given `answerId`.
+- The answer must not be already approved if you want to approve it.
+- The answer must not be already rejected if you want to reject it.
+- You can not review an answer if you're not the owner of the forum group.
+- You can't reject an already approved answer, so you must think twice before approving one.
+
+**Example request (cURL)**:
+
+```bash
+curl -X PUT \
+-H "Authorization: Bearer ${INSTRUCTOR_TOKEN}" \
+https://api.blackbriar.site/api/answers/3/review?approve=false
+```
+
+**Response (Updated answer resource):**
+
+```json
+[
+    {
+        "id": 3,
+        "content": "This is the third comment made by a student!",
+        "approved": false,
+        "studentDetails": {
+            "userId": "5m0P821U2k7UwmwGwHI5dN27krgsxx",
+            "firstName": "Daniela",
+            "lastName": "McAlumna",
+            "email": "alumno2@escuela.com",
+            "photo": "daniela.jpg"
+        },
+        "created": "2019-06-19T05:30:57.733+0000",
+        "updated": "2019-06-20T10:48:12.566+0000",
+        "message": null,
+        "replies": []
+    }
+]
+```
+
+The JSON entity includes replies with two properties: `instructorDetails` and `studentDetails` and one of these can be **`null`** (but **not both** at the same time). When there are instructor details, the **feedback** was provided by the instructor either as a comment for rejection or approval; or just as a separate comment on an answer/feedback. Replies to replies are not supported, instead, they are **emulated** with a `@username` text at the beginning of the content.
