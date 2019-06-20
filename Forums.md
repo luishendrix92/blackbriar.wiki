@@ -2,7 +2,7 @@ One of the tools a study group has, is a lightweight gamified forum activity whe
 
 Forums have a plethora of validations on the backend and many errors can be thrown back to the endpoint callers if they try to send erroneous data or perform destructive requests on resources that are not owned by them.
 
-![Sequence Diagram](https://blackbriarfiles.s3.amazonaws.com/Diagrama+de+secuencia+del+sistema.jpeg)
+![Sequence Diagram](https://blackbriarfiles.s3.amazonaws.com/seqdiagforum.jpeg)
 
 # Table of Contents
 
