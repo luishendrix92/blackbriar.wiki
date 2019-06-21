@@ -2,7 +2,7 @@ Forum activities have a special gamification mechanic when it comes to the comme
 
 This comment system is based on a **thread/reply** structure where the top level comments on a forum are considered "parents" of other comments labelled as "feedback" which are just a nice name for a child comment (a reply if you must). These child comments are similar in structure but can be authored by both the instructor and the student alike (not at the same time).
 
-The top-level comments (called "**answers**") symbolize a student's participation in the said forum and they can only be seen by the instructor all the time. Unless the student's own comment gets approved by the instructor, students can't see their peers' comments and replies. **Rejection** of comments counts towards a percentage reduction in points by the time the instructor **finishes** the activity and points are automatically assigned to each forum member (documented later on on the rejection endpoint description). Answers can only be made by a **student** and they're related to each other as a one-to-one mapping, this means that students can't make more than one comment in a forum, they have to **edit** the one that they made.
+The top-level comments (called "**answers**") symbolize a student's participation in the said forum and they can only be seen by the instructor all the time. Unless the student's own comment gets approved by the instructor, students can't see their peers' comments and replies. **Rejection** of comments counts towards a percentage reduction in points by the time the instructor **finishes** the activity and points are automatically assigned to each forum member (documented later on). Answers can only be made by a **student** and they're related to each other as a one-to-one mapping, this means that students can't make more than one comment in a forum, they have to **edit** the one that they made.
 
 Replies to comments (or "**feedback**") can be made by the student in order to get extra points (including a point gain with the "healer" role) or by **instructors** to provide feedback to comments or replies. All of these interactions are **notified** to the corresponding party.
 
@@ -12,14 +12,14 @@ Replies to comments (or "**feedback**") can be made by the student in order to g
   * [x] [Comments with replies for a particular forum](#comments-with-replies-for-a-particular-forum)
 - [POST Requests](#post-requests)
   * [x] [Answer a forum with a comment](#answer-a-forum-with-a-comment)
-  * [ ] [Reply to a comment as feedback](#reply-to-a-comment-as-feedback)
+  * [x] [Reply to a comment as feedback](#reply-to-a-comment-as-feedback)
 - [PUT Requests](#put-requests)
   * [ ] [Edit answers](#edit-answers)
   * [ ] [Edit feedback](#edit-feedback)
   * [x] [Review answers](#review-answers)
-  * [ ] [Review feedback](#review-feedback)
+  * [x] [Review feedback](#review-feedback)
 - [DELETE Requests](#delete-requests)
-  * [ ] [Remove feedback](#remove-feedback)
+  * [x] [Remove feedback](#remove-feedback)
 
 # GET Requests
 
@@ -151,7 +151,58 @@ A student sends the HTML content of the comment (it will not be sanitized in the
 }
 ```
 
-As you can observe, the `approved` property is set to null on the creation of the answer and it represents the "**not reviewed** yet" which means that the instructor hasn't either approved nor rejected the answer.
+As you can observe, the `approved` property is set to null on the creation of the answer and it represents the "**not reviewed** yet" which means that the instructor hasn't either approved nor rejected the answer. Also, the `attempts` property (not shown in the response) is automatically set by the server to `1`.
+
+## Reply to a Comment as Feedback
+
+Instructors and students alike can reply to answers made by students (even to their own answer). This provides a feedback mechanic with a gamification element present in the form of the **healer** role which gives an instructor-defined amount of extra points to approved feedback comments.
+
+### Endpoint
+
+**URL**: `/api/answers/{answerId}/replies`
+
+**Method**: `POST`
+
+### Headers
+
+| Key             | Value              |
+| --------------- | ------------------ |
+| `Authorization` | `Bearer ${TOKEN}`  |
+
+### Paramters
+
+| Key       | Category      | JS Type       | Java Type | Value                    |
+| --------- | ------------- | ------------- | --------- | ------------------------ |
+| `answerId` | Path variable | string/number | long      | The primary key of the answer that will receive your reply. |
+| `content`               | JSON          | string        | String    | The comment's content as an HTML literal string that will be rendered in the frontend application. |
+
+### Request Flow
+
+Once the reply is sent, the following validations are performed and you'll receive a JSON entity with the newly created comment:
+
+- Only the forum's group owner and members can reply to answers.
+- If you're a forum member (student), you'll only be allowed to create replies if your forum answer is approved by the instructor.
+
+```json
+{
+    "id": 6,
+    "parentId": 2,
+    "content": "Direct reply from instructor to answer",
+    "approved": false,
+    "studentDetails": null,
+    "instructorDetails": {
+        "userId": "EH8A1qZdVgcv19BW1EqBlbTwfBTWuM",
+        "firstName": "John",
+        "lastName": "Smith",
+        "email": "john@smith.com",
+        "photo": "smith.jpg"
+    },
+    "created": "2019-06-21T04:20:34.390+0000",
+    "updated": "2019-06-21T04:20:34.390+0000"
+}
+```
+
+Replies will automatically be set to **unapproved** by default. These entities contain an `id` reference to the answer in case you need it. Finally, in the above example, the comment was made by the forum's owner, observe the `null` value of `studentDetails` which would otherwise be a student user model if the comment was made by a forum member instead.
 
 # PUT Requests
 
@@ -220,3 +271,95 @@ https://api.blackbriar.site/api/answers/3/review?approve=false
     }
 ]
 ```
+
+## Review Feedback
+
+This process is simpler than reviewing an answer, you can approve a newly created reply (which are automatically set to **unapproved** on creation) and rectify this decision by rejecting it. This allows you to choose who will benefit from the extra points and in case the user is a healer, bonus extra points defined by the instructor.
+
+![Feedback diagram](https://blackbriarfiles.s3.amazonaws.com/reviewfeedback.jpeg)
+
+### Endpoint
+
+**URL**: `/api/feedback/{feedbackId}/review`
+
+**Method**: `PUT`
+
+### Headers
+
+| Key             | Value              |
+| --------------- | ------------------ |
+| `Authorization` | `Bearer ${TOKEN}`  |
+
+### Parameters
+
+| Key       | Category      | JS Type       | Java Type | Value                    |
+| --------- | ------------- | ------------- | --------- | ------------------------ |
+| `feedbackId` | Path variable | string/number | long      | The primary key of the reply that you wish to approve or reject. |
+| `approve` | Query | string/boolean | boolean | Whether you want to approve the reply or reject it (set it to `false`). If you don't specify this parameter, it will default to `true`. |
+
+### Request flow
+
+Once you follow the possible interactions (see the diagram) with the boolean value, you will obtain a successfully edited feedback entity or the following validation errors:
+
+- The feedback comment must exist in the database with the given `feedbackId`.
+- The reply must not be already approved if you want to approve it.
+- The reply must not be already rejected if you want to reject it.
+- You can not review a reply if you're not the owner of the forum group.
+- Instructors are not allowed to review their own feedback since it's pointless.
+
+**Example request (cURL)**:
+
+```bash
+curl -X PUT \
+-H "Authorization: Bearer ${INSTRUCTOR_TOKEN}" \
+https://api.blackbriar.site/api/feedback/7/review?approve=true
+```
+
+**Response (Updated answer resource):**
+
+```json
+{
+    "id": 7,
+    "parentId": 2,
+    "content": "Direct reply from a student to another student's answer.",
+    "approved": true,
+    "studentDetails": {
+        "userId": "EH8A1qZdVgcv19BW1EqBlbTwfBTWuM",
+        "firstName": "Daniela",
+        "lastName": "McAlumna",
+        "email": "alumno2@escuela.com",
+        "photo": "daniela.jpg"
+    },
+    "instructorDetails": null,
+    "created": "2019-08-17T04:20:34.390+0000",
+    "updated": "2019-08-18T11:58:51.160+0000"
+}
+```
+
+# DELETE Requests
+
+## Remove Feedback
+
+There may be the case where students comment utter nonsense, make SPAM or post some rather disturbing (or NSFW) content. If your forum reaches this stage, you are given this endpoint to remove such comment.
+
+### Endpoint
+
+**URL**: `/api/feedback/{feedbackId}`
+
+**Method**: `DELETE`
+
+### Headers
+
+| Key             | Value              |
+| --------------- | ------------------ |
+| `Authorization` | `Bearer ${TOKEN}`  |
+
+### Parameters
+
+| Key       | Category      | JS Type       | Java Type | Value                                                        |
+| --------- | ------------- | ------------- | --------- | ------------------------------------------------------------ |
+| `feedbackId` | Path variable | string/number | long      | The feedback's primary key. You must be the owner of this forum's group if you want to remove the reply. |
+
+### Request flow
+
+This method does not respond with any content but you will know the deletion was successful if your **response status** was `200`.
