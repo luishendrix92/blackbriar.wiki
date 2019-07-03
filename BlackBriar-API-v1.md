@@ -1,1 +1,0 @@
-Blackbriar is a micro-learning platform for instructors and knowledge-hungry individuals alike. It enables study groups with various gamified activities such as flashcards and forums.
